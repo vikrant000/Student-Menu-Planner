@@ -1,0 +1,14 @@
+uploads = []
+outputs = []
+
+[[generated]]
+id = "pamdGvb6TQcJEmqeewRKJ"
+uri = "file://artifacts/meal-planner/assets/images/icon.png"
+type = "image"
+title = "meal planner app icon"
+
+[[generated]]
+id = "TqDdAnKpcZCwsAIkF04_2"
+uri = "file://artifacts/meal-planner/assets/images/splash-icon.png"
+type = "image"
+title = "meal planner splash icon"
