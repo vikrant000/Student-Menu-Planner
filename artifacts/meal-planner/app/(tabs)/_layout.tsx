@@ -25,8 +25,8 @@ function NativeTabLayout() {
         <Label>Discover</Label>
       </NativeTabs.Trigger>
       <NativeTabs.Trigger name="settings">
-        <Icon sf={{ default: "slider.horizontal.3", selected: "slider.horizontal.3" }} />
-        <Label>Preferences</Label>
+        <Icon sf={{ default: "person.circle", selected: "person.circle.fill" }} />
+        <Label>Profile</Label>
       </NativeTabs.Trigger>
     </NativeTabs>
   );
@@ -114,12 +114,12 @@ function ClassicTabLayout() {
       <Tabs.Screen
         name="settings"
         options={{
-          title: "Preferences",
+          title: "Profile",
           tabBarIcon: ({ color }) =>
             isIOS ? (
-              <SymbolView name="slider.horizontal.3" tintColor={color} size={24} />
+              <SymbolView name="person.circle" tintColor={color} size={24} />
             ) : (
-              <Ionicons name="options-outline" size={22} color={color} />
+              <Ionicons name="person-circle-outline" size={24} color={color} />
             ),
         }}
       />

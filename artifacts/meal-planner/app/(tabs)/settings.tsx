@@ -2,26 +2,35 @@ import { Feather } from "@expo/vector-icons";
 import * as Haptics from "expo-haptics";
 import React from "react";
 import {
+  Alert,
+  Image,
   Platform,
   Pressable,
   ScrollView,
   StyleSheet,
+  Switch,
   Text,
   View,
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
+import { useAuth } from "@/lib/auth";
 import { useMealPlan } from "@/context/MealPlanContext";
 import { useColors } from "@/hooks/useColors";
+import { useNotifications } from "@/hooks/useNotifications";
 import {
   DIETARY_RESTRICTIONS,
   DietaryRestriction,
 } from "@/types";
 
+const SAGE = "#4a7c59";
+
 export default function SettingsScreen() {
   const colors = useColors();
   const insets = useSafeAreaInsets();
   const { preferences, updatePreferences } = useMealPlan();
+  const { user, logout } = useAuth();
+  const { enabled: notifEnabled, toggle: toggleNotifications } = useNotifications();
 
   const topPadding = Platform.OS === "web" ? 67 : insets.top;
 
@@ -52,6 +61,33 @@ export default function SettingsScreen() {
     updatePreferences({ maxPrepTime: next });
   };
 
+  const handleLogout = () => {
+    if (Platform.OS === "web") {
+      logout();
+      return;
+    }
+    Alert.alert("Log out", "Are you sure you want to log out?", [
+      { text: "Cancel", style: "cancel" },
+      { text: "Log out", style: "destructive", onPress: logout },
+    ]);
+  };
+
+  const handleNotifToggle = async () => {
+    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+    await toggleNotifications();
+  };
+
+  const displayName =
+    user
+      ? [user.firstName, user.lastName].filter(Boolean).join(" ") || "Foodie"
+      : "Foodie";
+  const initials = displayName
+    .split(" ")
+    .map((n) => n[0])
+    .join("")
+    .toUpperCase()
+    .slice(0, 2);
+
   return (
     <View style={[styles.root, { backgroundColor: colors.background }]}>
       <View
@@ -64,9 +100,9 @@ export default function SettingsScreen() {
           },
         ]}
       >
-        <Text style={[styles.title, { color: colors.foreground }]}>Preferences</Text>
+        <Text style={[styles.title, { color: colors.foreground }]}>Profile</Text>
         <Text style={[styles.subtitle, { color: colors.mutedForeground }]}>
-          Customize your meal planning
+          Your account &amp; preferences
         </Text>
       </View>
 
@@ -77,6 +113,60 @@ export default function SettingsScreen() {
         ]}
         showsVerticalScrollIndicator={false}
       >
+        {/* Profile Card */}
+        <View style={[styles.profileCard, { backgroundColor: colors.card, borderColor: colors.border }]}>
+          <View style={styles.avatarWrap}>
+            {user?.profileImageUrl ? (
+              <Image source={{ uri: user.profileImageUrl }} style={styles.avatar} />
+            ) : (
+              <View style={[styles.avatarFallback, { backgroundColor: SAGE }]}>
+                <Text style={styles.avatarInitials}>{initials}</Text>
+              </View>
+            )}
+          </View>
+          <View style={styles.profileInfo}>
+            <Text style={[styles.profileName, { color: colors.foreground }]}>{displayName}</Text>
+            {user?.email ? (
+              <Text style={[styles.profileEmail, { color: colors.mutedForeground }]} numberOfLines={1}>
+                {user.email}
+              </Text>
+            ) : null}
+          </View>
+          <Pressable
+            onPress={handleLogout}
+            style={({ pressed }) => [
+              styles.logoutBtn,
+              { backgroundColor: colors.muted, opacity: pressed ? 0.7 : 1 },
+            ]}
+          >
+            <Feather name="log-out" size={16} color={colors.foreground} />
+          </Pressable>
+        </View>
+
+        {/* Notifications */}
+        <View style={[styles.card, { backgroundColor: colors.card, borderColor: colors.border }]}>
+          <Text style={[styles.cardTitle, { color: colors.foreground }]}>Notifications</Text>
+          <View style={styles.notifRow}>
+            <View style={styles.notifTextWrap}>
+              <Text style={[styles.notifLabel, { color: colors.foreground }]}>Daily meal reminder</Text>
+              <Text style={[styles.notifDesc, { color: colors.mutedForeground }]}>
+                {Platform.OS === "web"
+                  ? "Available on mobile devices"
+                  : notifEnabled
+                  ? "Reminds you at 8:00 AM every day"
+                  : "Get reminded to check your plan"}
+              </Text>
+            </View>
+            <Switch
+              value={notifEnabled}
+              onValueChange={handleNotifToggle}
+              disabled={Platform.OS === "web"}
+              trackColor={{ false: colors.border, true: `${SAGE}80` }}
+              thumbColor={notifEnabled ? SAGE : colors.mutedForeground}
+            />
+          </View>
+        </View>
+
         {/* Dietary Restrictions */}
         <SectionCard title="Dietary Restrictions" colors={colors}>
           <Text style={[styles.cardDesc, { color: colors.mutedForeground }]}>
@@ -206,7 +296,6 @@ export default function SettingsScreen() {
           </View>
         </SectionCard>
 
-        {/* About */}
         <View style={[styles.aboutCard, { backgroundColor: colors.secondary }]}>
           <Feather name="info" size={14} color={colors.primary} />
           <Text style={[styles.aboutText, { color: colors.primary }]}>
@@ -257,6 +346,54 @@ const styles = StyleSheet.create({
     padding: 16,
     gap: 12,
   },
+  profileCard: {
+    borderRadius: 16,
+    padding: 16,
+    borderWidth: 1,
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 14,
+  },
+  avatarWrap: {
+    flexShrink: 0,
+  },
+  avatar: {
+    width: 52,
+    height: 52,
+    borderRadius: 26,
+  },
+  avatarFallback: {
+    width: 52,
+    height: 52,
+    borderRadius: 26,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  avatarInitials: {
+    fontFamily: "Inter_700Bold",
+    fontSize: 20,
+    color: "#fff",
+  },
+  profileInfo: {
+    flex: 1,
+    gap: 2,
+  },
+  profileName: {
+    fontFamily: "Inter_600SemiBold",
+    fontSize: 16,
+  },
+  profileEmail: {
+    fontFamily: "Inter_400Regular",
+    fontSize: 13,
+  },
+  logoutBtn: {
+    width: 36,
+    height: 36,
+    borderRadius: 10,
+    alignItems: "center",
+    justifyContent: "center",
+    flexShrink: 0,
+  },
   card: {
     borderRadius: 16,
     padding: 18,
@@ -271,6 +408,24 @@ const styles = StyleSheet.create({
     fontSize: 13,
     fontFamily: "Inter_400Regular",
     lineHeight: 19,
+  },
+  notifRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 12,
+  },
+  notifTextWrap: {
+    flex: 1,
+    gap: 2,
+  },
+  notifLabel: {
+    fontFamily: "Inter_500Medium",
+    fontSize: 15,
+  },
+  notifDesc: {
+    fontFamily: "Inter_400Regular",
+    fontSize: 12,
+    lineHeight: 17,
   },
   chipGrid: {
     flexDirection: "row",

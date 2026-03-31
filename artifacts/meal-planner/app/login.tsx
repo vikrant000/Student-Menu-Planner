@@ -5,13 +5,11 @@ import {
   StyleSheet,
   Pressable,
   ActivityIndicator,
-  Image,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useAuth } from "@/lib/auth";
 
 const SAGE = "#4a7c59";
-const AMBER = "#d4843a";
 const BEIGE = "#f8f6f1";
 const DARK = "#2d2d2d";
 const MUTED = "#8a8a8a";
@@ -20,7 +18,7 @@ export default function LoginScreen() {
   const { login, isLoading } = useAuth();
 
   return (
-    <SafeAreaView style={styles.container}>
+    <SafeAreaView style={styles.container} edges={["top", "bottom"]}>
       <View style={styles.content}>
         <View style={styles.heroSection}>
           <View style={styles.logoMark}>
@@ -83,8 +81,8 @@ const styles = StyleSheet.create({
     flex: 1,
     paddingHorizontal: 32,
     justifyContent: "space-between",
-    paddingTop: 60,
-    paddingBottom: 40,
+    paddingTop: 48,
+    paddingBottom: 24,
   },
   heroSection: {
     alignItems: "center",
